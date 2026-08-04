@@ -1,10 +1,15 @@
 import chess from "../assets/chessv.webm";
+import Sidebar from "../components/Sidebar";
 
 const Onboarding = () => {
   return (
-    <div className="chessboard-bg grid grid-cols-1 md:grid-cols-2 w-full min-h-screen">
+    <div className="chessboard-bg grid grid-cols-5 w-full min-h-screen">
+      {/* Sidebar */}
+      <div className="hidden md:block col-span-1 relative z-50">
+        <Sidebar />
+      </div>
       {/* Left — video panel */}
-      <div className="hidden md:flex flex-col items-center justify-center gap-8 p-10 lg:p-16">
+      <div className="hidden md:flex flex-col items-center justify-center gap-8 col-span-2 p-8 lg:p-12">
         <video
           src={chess}
           autoPlay
@@ -16,7 +21,7 @@ const Onboarding = () => {
         />
 
         {/* Stats below video */}
-        <div className="w-full max-w-xs">
+        <div className="w-full max-w-xs grid-cols-2">
           <div className="h-px bg-gradient-to-r from-transparent via-[#C9A84C]/40 to-transparent mb-6" />
           <div className="flex justify-around text-center">
             {[
@@ -25,8 +30,12 @@ const Onboarding = () => {
               { value: "2K+", label: "Players" },
             ].map(({ value, label }) => (
               <div key={label} className="flex flex-col gap-1">
-                <span className="text-[#C9A84C] font-bold text-xl font-playfair">{value}</span>
-                <span className="text-gray-500 text-xs font-nunito uppercase tracking-widest">{label}</span>
+                <span className="text-[#C9A84C] font-bold text-xl font-playfair">
+                  {value}
+                </span>
+                <span className="text-gray-500 text-xs font-nunito uppercase tracking-widest">
+                  {label}
+                </span>
               </div>
             ))}
           </div>
@@ -34,7 +43,7 @@ const Onboarding = () => {
       </div>
 
       {/* Right — content panel */}
-      <div className="flex items-center justify-center flex-col gap-14 px-8 py-16">
+      <div className="flex items-center justify-center flex-col gap-14 col-span-2 px-8 py-16">
         <div className="text-[140px] leading-none select-none drop-shadow-[0_0_40px_rgba(201,168,76,0.6)] text-white">
           ♞
         </div>
@@ -74,7 +83,10 @@ const Onboarding = () => {
           </button>
           <p className="text-gray-500 font-nunito text-sm">
             Already have an account?{" "}
-            <a href="/login" className="text-[#C9A84C] hover:underline transition-colors duration-150">
+            <a
+              href="/login"
+              className="text-[#C9A84C] hover:underline transition-colors duration-150"
+            >
               Sign in
             </a>
           </p>
