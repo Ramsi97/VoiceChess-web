@@ -1,4 +1,4 @@
-import type React from "react";
+import { type ReactNode } from "react";
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 
@@ -26,6 +26,28 @@ const CommunityIcon = () => (
   </svg>
 );
 
+const BotIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-[18px] h-[18px]">
+    <path d="M12 2a1 1 0 0 1 1 1v1.06A7 7 0 0 1 19 11v5l2 2v1H3v-1l2-2v-5a7 7 0 0 1 6-6.94V3a1 1 0 0 1 1-1zm-3 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9 20h6a3 3 0 0 1-6 0z" />
+  </svg>
+);
+
+const VoiceRoomIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="w-[18px] h-[18px]"
+  >
+    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+    <line x1="12" y1="19" x2="12" y2="22"></line>
+  </svg>
+);
+
 const WatchIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" className="w-[18px] h-[18px]">
     <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" />
@@ -43,16 +65,37 @@ const SettingsIcon = () => (
 type NavItem = {
   id: string;
   label: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   href: string;
+  /** Optional small badge shown at the right edge (e.g. "Live", "12") */
+  badge?: string;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "play",      label: "Play",      icon: <PlayIcon />,      href: "/play" },
-  { id: "puzzles",   label: "Puzzles",   icon: <PuzzleIcon />,    href: "/puzzles" },
-  { id: "learn",     label: "Learn",     icon: <LearnIcon />,     href: "/learn" },
-  { id: "community", label: "Community", icon: <CommunityIcon />, href: "/community" },
-  { id: "watch",     label: "Watch",     icon: <WatchIcon />,     href: "/watch" },
+  { id: "play", label: "Play", icon: <PlayIcon />, href: "/play" },
+  { id: "bots", label: "Bots", icon: <BotIcon />, href: "/bots" },
+  {
+    id: "puzzles",
+    label: "Puzzles",
+    icon: <PuzzleIcon />,
+    href: "/puzzles",
+    badge: "",
+  },
+  { id: "learn", label: "Learn", icon: <LearnIcon />, href: "/learn" },
+  {
+    id: "voice-rooms",
+    label: "Voice Rooms",
+    icon: <VoiceRoomIcon />,
+    href: "/voice-rooms",
+    badge: "Live",
+  },
+  {
+    id: "community",
+    label: "Community",
+    icon: <CommunityIcon />,
+    href: "/community",
+  },
+  { id: "watch", label: "Watch", icon: <WatchIcon />, href: "/watch" },
 ];
 
 export interface SidebarProps {
@@ -67,19 +110,22 @@ const NavItem = ({
   label,
   icon,
   isActive,
+  badge,
 }: {
   href: string;
   label: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   isActive: boolean;
+  badge?: string;
 }) => {
   return (
     <a
       href={href}
       className={`relative flex items-center gap-3 w-full px-4 py-2.5 rounded-lg transition-all duration-150
-        ${isActive
-          ? "bg-[#C9A84C]/10 text-[#C9A84C]"
-          : "text-gray-500 hover:bg-white/5 hover:text-gray-300"
+        ${
+          isActive
+            ? "bg-[#C9A84C]/10 text-[#C9A84C]"
+            : "text-gray-500 hover:bg-white/5 hover:text-gray-300"
         }`}
     >
       {/* Active indicator bar */}
@@ -91,9 +137,22 @@ const NavItem = ({
       <span className="shrink-0">{icon}</span>
 
       {/* Label */}
-      <span className="text-sm font-nunito font-semibold tracking-wide truncate">
+      <span className="text-sm font-nunito font-semibold tracking-wide truncate flex-1">
         {label}
       </span>
+
+      {/* Badge */}
+      {badge && (
+        <span
+          className={`shrink-0 text-[10px] font-nunito font-bold px-1.5 py-0.5 rounded-full ${
+            badge === "Live"
+              ? "bg-[#4ADE80]/10 text-[#4ADE80]"
+              : "bg-white/5 text-gray-400"
+          }`}
+        >
+          {badge}
+        </span>
+      )}
     </a>
   );
 };
@@ -102,12 +161,15 @@ const NavItem = ({
 
 const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
   return (
-    <nav className="flex flex-col h-full min-h-screen w-full bg-[#0C1620] border-r border-white/5 py-5 overflow-visible">
-
+    <nav className="sticky top-0 flex flex-col h-screen w-full bg-[#0C1620] border-r border-white/5 py-5 overflow-y-auto">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-4 mb-5">
-        <span className="text-[#C9A84C] text-2xl select-none drop-shadow-[0_0_12px_rgba(201,168,76,0.5)]">♞</span>
-        <span className="text-gray-200 font-playfair font-bold text-base tracking-wide">VoiceChess</span>
+        <span className="text-[#C9A84C] text-2xl select-none drop-shadow-[0_0_12px_rgba(201,168,76,0.5)]">
+          ♞
+        </span>
+        <span className="text-gray-200 font-playfair font-bold text-base tracking-wide">
+          VoiceChess
+        </span>
       </div>
 
       {/* Top divider */}
@@ -122,6 +184,7 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
             label={item.label}
             icon={item.icon}
             isActive={activeId === item.id}
+            badge={item.badge}
           />
         ))}
       </div>
@@ -136,8 +199,12 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
           href="/settings"
           className="flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-gray-500 hover:bg-white/5 hover:text-gray-300 transition-all duration-150"
         >
-          <span className="shrink-0"><SettingsIcon /></span>
-          <span className="text-sm font-nunito font-semibold tracking-wide">Settings</span>
+          <span className="shrink-0">
+            <SettingsIcon />
+          </span>
+          <span className="text-sm font-nunito font-semibold tracking-wide">
+            Settings
+          </span>
         </a>
 
         {/* Avatar row */}
@@ -145,7 +212,9 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
           <div className="w-7 h-7 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center text-[#C9A84C] text-xs font-bold font-nunito select-none shrink-0">
             {avatarLabel}
           </div>
-          <span className="text-gray-500 text-xs font-nunito truncate">Guest</span>
+          <span className="text-gray-500 text-xs font-nunito truncate">
+            Guest
+          </span>
         </div>
       </div>
     </nav>

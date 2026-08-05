@@ -19,5 +19,12 @@
 
 @theme {
   --font-nunito: 'Nunito', sans-serif;
-  --font-playfair: 'Playfair Display', serif;  
+  --font-playfair: 'Playfair Display', serif;
+  --color-board-light: #deb887;
+  --color-board-dark: #8b5c2a;
+}
+
+@keyframes waveAnim {
+  0%, 100% { transform: scaleY(0.2); }
+  50% { transform: scaleY(1.6); }
 }
