@@ -1,5 +1,7 @@
 import Square from "./square";
 
+type SquareData = { light: boolean; piece: string; pieceColor: "white" | "black" };
+
 const LiveDot = () => (
   <span className="relative flex w-2 h-2">
     <span className="absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-60 animate-ping"></span>
@@ -39,7 +41,7 @@ const PlayerRow = ({
 
 const WatchLive = () => {
   // mid-game snapshot — decorative position only
-  const board = [
+  const board: SquareData[] = [
     { light: true, piece: "♜", pieceColor: "black" },
     { light: false, piece: "", pieceColor: "white" },
     { light: true, piece: "♚", pieceColor: "black" },

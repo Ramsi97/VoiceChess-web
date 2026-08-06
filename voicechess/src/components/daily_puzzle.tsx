@@ -1,8 +1,10 @@
 import Square from "./square";
 
+type Square = { light: boolean; piece: string; pieceColor: "white" | "black" };
+
 const DailyPuzzle = () => {
   // ♗ mates on the long diagonal — decorative position only
-  const board = [
+  const board: Square[] = [
     { light: true, piece: "♚", pieceColor: "black" },
     { light: false, piece: "", pieceColor: "white" },
     { light: true, piece: "", pieceColor: "white" },

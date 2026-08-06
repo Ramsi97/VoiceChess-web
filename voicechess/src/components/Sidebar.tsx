@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 
@@ -72,7 +73,7 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "play", label: "Play", icon: <PlayIcon />, href: "/play" },
+  { id: "play", label: "Play", icon: <PlayIcon />, href: "/game/new" },
   { id: "bots", label: "Bots", icon: <BotIcon />, href: "/bots" },
   {
     id: "puzzles",
@@ -99,8 +100,6 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export interface SidebarProps {
-  /** ID of the currently active nav item */
-  activeId?: string;
   /** Label shown in the avatar bubble (e.g. first letter of username or "?") */
   avatarLabel?: string;
 }
@@ -119,8 +118,8 @@ const NavItem = ({
   badge?: string;
 }) => {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className={`relative flex items-center gap-3 w-full px-4 py-2.5 rounded-lg transition-all duration-150
         ${
           isActive
@@ -153,24 +152,26 @@ const NavItem = ({
           {badge}
         </span>
       )}
-    </a>
+    </Link>
   );
 };
 
 // ─── Sidebar ─────────────────────────────────────────────────────────────────
 
-const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
+const Sidebar = ({ avatarLabel = "?" }: SidebarProps) => {
+  const { pathname } = useLocation();
+
   return (
     <nav className="sticky top-0 flex flex-col h-screen w-full bg-[#0C1620] border-r border-white/5 py-5 overflow-y-auto">
       {/* Logo */}
-      <div className="flex items-center gap-2.5 px-4 mb-5">
+      <Link to="/" className="flex items-center gap-2.5 px-4 mb-5">
         <span className="text-[#C9A84C] text-2xl select-none drop-shadow-[0_0_12px_rgba(201,168,76,0.5)]">
           ♞
         </span>
         <span className="text-gray-200 font-playfair font-bold text-base tracking-wide">
           VoiceChess
         </span>
-      </div>
+      </Link>
 
       {/* Top divider */}
       <div className="w-full h-px bg-white/5 mb-3" />
@@ -183,7 +184,7 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
             href={item.href}
             label={item.label}
             icon={item.icon}
-            isActive={activeId === item.id}
+            isActive={pathname === item.href || pathname.startsWith(item.href + "/")}
             badge={item.badge}
           />
         ))}
@@ -195,8 +196,8 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
         <div className="w-full h-px bg-white/5 mb-2" />
 
         {/* Settings */}
-        <a
-          href="/settings"
+        <Link
+          to="/settings"
           className="flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-gray-500 hover:bg-white/5 hover:text-gray-300 transition-all duration-150"
         >
           <span className="shrink-0">
@@ -205,17 +206,17 @@ const Sidebar = ({ activeId, avatarLabel = "?" }: SidebarProps) => {
           <span className="text-sm font-nunito font-semibold tracking-wide">
             Settings
           </span>
-        </a>
+        </Link>
 
-        {/* Avatar row */}
-        <div className="flex items-center gap-3 px-4 py-2">
+        {/* Avatar row — clicking takes guest to auth */}
+        <Link to="/profile" className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-white/5 transition-all duration-150">
           <div className="w-7 h-7 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center text-[#C9A84C] text-xs font-bold font-nunito select-none shrink-0">
             {avatarLabel}
           </div>
           <span className="text-gray-500 text-xs font-nunito truncate">
             Guest
           </span>
-        </div>
+        </Link>
       </div>
     </nav>
   );

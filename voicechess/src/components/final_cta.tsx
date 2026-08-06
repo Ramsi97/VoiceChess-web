@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const FinalCta = () => {
   return (
     <div className="flex flex-col items-center gap-8 col-span-4 px-8 py-24 text-center">
@@ -19,9 +21,12 @@ const FinalCta = () => {
         </p>
       </div>
 
-      <button className="bg-[#C9A84C] text-[#1A2B4A] font-bold text-[17px] px-14 py-4 rounded-full shadow-[0_6px_28px_rgba(201,168,76,0.45)] cursor-pointer transition-all duration-200 hover:scale-105 hover:shadow-[0_8px_36px_rgba(201,168,76,0.65)] active:scale-95">
+      <Link
+        to="/auth"
+        className="bg-[#C9A84C] text-[#1A2B4A] font-bold text-[17px] px-14 py-4 rounded-full shadow-[0_6px_28px_rgba(201,168,76,0.45)] transition-all duration-200 hover:scale-105 hover:shadow-[0_8px_36px_rgba(201,168,76,0.65)] active:scale-95"
+      >
         Play Your First Game →
-      </button>
+      </Link>
 
       {/* Footer strip */}
       <div className="flex flex-col items-center gap-4 mt-12 w-full max-w-lg">
