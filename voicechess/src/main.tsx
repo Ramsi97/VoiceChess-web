@@ -19,7 +19,7 @@ const router = createBrowserRouter([
     errorElement: <Error />,
   },
   {
-    path: '/auth',
+    path: '/login',
     element: <AuthPage />,
     errorElement: <Error />,
   },

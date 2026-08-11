@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import LoginForm from "../components/LoginForm";
 import SignUpForm from "../components/SignUpForm";
@@ -8,6 +8,14 @@ type Tab = "signin" | "signup";
 
 const AuthPage = () => {
   const [activeTab, setActiveTab] = useState<Tab>("signin");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Where to send the user after a successful login/signup.
+  // If a ProtectedRoute bounced them here it will have set location.state.from.
+  const from: string = (location.state as { from?: string })?.from ?? "/";
+
+  const onAuthSuccess = () => navigate(from, { replace: true });
 
   return (
     <div className="chessboard-bg grid grid-cols-5 w-full min-h-screen">
@@ -103,9 +111,15 @@ const AuthPage = () => {
 
               {/* Form */}
               {activeTab === "signin" ? (
-                <LoginForm onSwitchToSignUp={() => setActiveTab("signup")} />
+                <LoginForm
+                  onSwitchToSignUp={() => setActiveTab("signup")}
+                  onSuccess={onAuthSuccess}
+                />
               ) : (
-                <SignUpForm onSwitchToLogin={() => setActiveTab("signin")} />
+                <SignUpForm
+                  onSwitchToLogin={() => setActiveTab("signin")}
+                  onSuccess={onAuthSuccess}
+                />
               )}
             </div>
 

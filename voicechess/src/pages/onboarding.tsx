@@ -90,7 +90,7 @@ const Onboarding = () => {
 
           <div className="flex flex-col items-center gap-4">
             <Link
-              to="/auth"
+              to="/login"
               className="bg-[#C9A84C] text-[#1A2B4A] font-bold text-[17px] px-14 py-4 rounded-full shadow-[0_6px_28px_rgba(201,168,76,0.45)] transition-all duration-200 hover:scale-105 hover:shadow-[0_8px_36px_rgba(201,168,76,0.65)] active:scale-95"
             >
               Get Started →
@@ -98,7 +98,7 @@ const Onboarding = () => {
             <p className="text-gray-500 font-nunito text-sm">
               Already have an account?{" "}
               <Link
-                to="/auth"
+                to="/login"
                 className="text-[#C9A84C] hover:underline transition-colors duration-150"
               >
                 Sign in

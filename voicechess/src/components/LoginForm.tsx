@@ -9,6 +9,7 @@ type LoginFields = {
 
 type LoginFormProps = {
   onSwitchToSignUp: () => void;
+  onSuccess: () => void;
 };
 
 const inputClass =
@@ -18,7 +19,7 @@ const inputClass =
 
 const errorClass = "text-red-400 text-[12px] font-nunito mt-1";
 
-const LoginForm = ({ onSwitchToSignUp }: LoginFormProps) => {
+const LoginForm = ({ onSwitchToSignUp, onSuccess }: LoginFormProps) => {
   const {
     register,
     handleSubmit,
@@ -28,6 +29,7 @@ const LoginForm = ({ onSwitchToSignUp }: LoginFormProps) => {
   const onSubmit: SubmitHandler<LoginFields> = async (data) => {
     // TODO: wire to auth service
     console.log("login", data);
+    onSuccess();
   };
 
   return (
