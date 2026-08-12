@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import { Link } from "react-router-dom";
+import { login } from "../api/endpoints/auth";
 
 type LoginFields = {
   email: string;
@@ -20,6 +22,8 @@ const inputClass =
 const errorClass = "text-red-400 text-[12px] font-nunito mt-1";
 
 const LoginForm = ({ onSwitchToSignUp, onSuccess }: LoginFormProps) => {
+  const [apiError, setApiError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -27,9 +31,13 @@ const LoginForm = ({ onSwitchToSignUp, onSuccess }: LoginFormProps) => {
   } = useForm<LoginFields>();
 
   const onSubmit: SubmitHandler<LoginFields> = async (data) => {
-    // TODO: wire to auth service
-    console.log("login", data);
-    onSuccess();
+    setApiError(null);
+    try {
+      await login({ email: data.email, password: data.password });
+      onSuccess();
+    } catch (err: any) {
+      setApiError(err.userMessage ?? "Login failed. Please try again.");
+    }
   };
 
   return (
@@ -80,6 +88,13 @@ const LoginForm = ({ onSwitchToSignUp, onSuccess }: LoginFormProps) => {
         />
         {errors.password && <p className={errorClass}>{errors.password.message}</p>}
       </div>
+
+      {/* API-level error */}
+      {apiError && (
+        <p className="text-red-400 text-[13px] font-nunito text-center -mb-1">
+          {apiError}
+        </p>
+      )}
 
       {/* Submit */}
       <button
