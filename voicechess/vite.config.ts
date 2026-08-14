@@ -7,9 +7,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:3000', // ← change this to whatever port your backend runs on
+        target: 'http://localhost:3000', // ← your backend port
         changeOrigin: true,
         secure: false,
+        rewrite: (path) => path.replace(/^\/api/, ''), // strips /api → backend sees /auth/login
       },
     },
   },
