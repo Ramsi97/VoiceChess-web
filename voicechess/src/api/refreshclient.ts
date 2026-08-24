@@ -4,7 +4,7 @@
 import axios from 'axios';
 
 const authRefreshClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,   // must send the httpOnly refresh-token cookie
   timeout: 10000,
   headers: {
