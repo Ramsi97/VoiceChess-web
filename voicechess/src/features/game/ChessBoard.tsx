@@ -1,11 +1,11 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
 import type { Color, PieceSymbol, Square } from "chess.js";
-import type { ChessGame } from "./useChessGame";
+import type { BoardGame } from "./useChessGame";
 import PromotionPicker from "./PromotionPicker";
 
 type ChessBoardProps = {
-  game: ChessGame;
+  game: BoardGame;
   orientation: "white" | "black";
   /** Which colours the local user may move. Pass-and-play = both. */
   playableColors?: Color[];

@@ -35,7 +35,7 @@ export type GameSnapshot = {
 
 const PIECE_VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
-type Outcome = { result: GameResult; endReason: EndReason } | null;
+export type Outcome = { result: GameResult; endReason: EndReason } | null;
 
 function detectOutcome(game: Chess): Outcome {
   if (game.isCheckmate()) {
@@ -49,7 +49,7 @@ function detectOutcome(game: Chess): Outcome {
   return null;
 }
 
-function takeSnapshot(game: Chess, manualOutcome: Outcome): GameSnapshot {
+export function takeSnapshot(game: Chess, manualOutcome: Outcome): GameSnapshot {
   const history = game.history({ verbose: true });
   const last = history.at(-1);
   const outcome = manualOutcome ?? detectOutcome(game);
@@ -166,3 +166,14 @@ export function useChessGame(initialFen?: string) {
 }
 
 export type ChessGame = ReturnType<typeof useChessGame>;
+
+/**
+ * The minimal surface <ChessBoard> needs. Implemented by `useChessGame`
+ * (local pass-and-play) and `useOnlineGame` (server-authoritative).
+ */
+export type BoardGame = {
+  state: GameSnapshot;
+  legalTargets: (from: Square) => LegalTarget[];
+  isPromotionMove: (from: Square, to: Square) => boolean;
+  makeMove: (from: Square, to: Square, promotion?: PieceSymbol) => Move | null;
+};

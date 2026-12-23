@@ -1,35 +1,26 @@
 import { Navigate, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
-
-type ProtectedRouteProps = {
-  children: ReactNode;
-  /** Pass your real auth check here once the auth service is wired up */
-  isAuthenticated?: boolean;
-};
+import { useAuth } from "../auth/useAuth";
 
 /**
  * Wrap any route that requires a logged-in user.
- * When the user is not authenticated they are sent to /login,
- * and the current path is stored in location.state.from so that
- * AuthPage can redirect them back after a successful sign-in.
- *
- * Usage in main.tsx:
- *   element: <ProtectedRoute><ProfilePage /></ProtectedRoute>
+ * Guests are sent to /login with the current path in location.state.from,
+ * so AuthPage can send them back after a successful sign-in.
  */
-const ProtectedRoute = ({
-  children,
-  isAuthenticated = false,
-}: ProtectedRouteProps) => {
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+  const { status } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) {
+  if (status === "loading") {
     return (
-      <Navigate
-        to="/login"
-        state={{ from: location.pathname }}
-        replace
-      />
+      <div className="chessboard-bg min-h-screen flex items-center justify-center">
+        <span className="text-[#C9A84C] text-5xl animate-pulse drop-shadow-[0_0_24px_rgba(201,168,76,0.5)]">♞</span>
+      </div>
     );
+  }
+
+  if (status === "guest") {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   return <>{children}</>;

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import Onboarding from './pages/onboarding'
 import AuthPage from './pages/AuthPage'
@@ -11,6 +11,10 @@ import LearnPage from './pages/LearnPage'
 import PuzzlesPage from './pages/PuzzlesPage'
 import WatchPage from './pages/WatchPage'
 import Error from './components/Error'
+import ProtectedRoute from './components/ProtectedRoute'
+import LobbyPage from './pages/LobbyPage'
+import OnlineGamePage from './pages/OnlineGamePage'
+import { AuthProvider } from './auth/AuthContext'
 
 const router = createBrowserRouter([
   {
@@ -24,13 +28,29 @@ const router = createBrowserRouter([
     errorElement: <Error />,
   },
   {
-    path: '/game/:gameId',
+    path: '/play',
+    element: <ProtectedRoute><LobbyPage /></ProtectedRoute>,
+    errorElement: <Error />,
+  },
+  {
+    // Pass & play on one device — no account needed
+    path: '/game/local',
     element: <GamePage />,
     errorElement: <Error />,
   },
   {
+    // Old link target; the lobby is now the entry point
+    path: '/game/new',
+    element: <Navigate to="/play" replace />,
+  },
+  {
+    path: '/game/:gameId',
+    element: <ProtectedRoute><OnlineGamePage /></ProtectedRoute>,
+    errorElement: <Error />,
+  },
+  {
     path: '/profile',
-    element: <ProfilePage />,
+    element: <ProtectedRoute><ProfilePage /></ProtectedRoute>,
     errorElement: <Error />,
   },
   {
@@ -56,6 +76,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

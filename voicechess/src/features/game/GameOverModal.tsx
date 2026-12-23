@@ -5,6 +5,9 @@ type GameOverModalProps = {
   endReason: EndReason;
   onNewGame: () => void;
   onClose: () => void;
+  /** Rating change for the viewing player (online games). */
+  ratingChange?: number;
+  newGameLabel?: string;
 };
 
 const REASON_TEXT: Record<EndReason, string> = {
@@ -19,7 +22,7 @@ const REASON_TEXT: Record<EndReason, string> = {
   ABANDONED: "Game abandoned",
 };
 
-const GameOverModal = ({ result, endReason, onNewGame, onClose }: GameOverModalProps) => {
+const GameOverModal = ({ result, endReason, onNewGame, onClose, ratingChange, newGameLabel = "New game" }: GameOverModalProps) => {
   const isDraw = result === "DRAW";
   const title = isDraw ? "Draw" : result === "WHITE_WINS" ? "White wins" : "Black wins";
   const icon = isDraw ? "½" : result === "WHITE_WINS" ? "♔" : "♚";
@@ -43,6 +46,15 @@ const GameOverModal = ({ result, endReason, onNewGame, onClose }: GameOverModalP
           {title}
         </h2>
         <p className="text-gray-400 font-nunito text-sm mt-1">{REASON_TEXT[endReason]}</p>
+        {ratingChange !== undefined && (
+          <p
+            className={`mt-3 font-nunito text-sm font-bold ${
+              ratingChange > 0 ? "text-green-400" : ratingChange < 0 ? "text-red-400" : "text-gray-400"
+            }`}
+          >
+            Rating {ratingChange > 0 ? `+${ratingChange}` : ratingChange}
+          </p>
+        )}
 
         <div className="flex flex-col gap-2 mt-7">
           <button
@@ -51,7 +63,7 @@ const GameOverModal = ({ result, endReason, onNewGame, onClose }: GameOverModalP
             className="w-full py-2.5 rounded-xl bg-[#C9A84C] text-[#1A2B4A] font-nunito font-bold text-sm
               hover:bg-[#D9B85C] transition-colors duration-150 shadow-[0_2px_16px_rgba(201,168,76,0.3)]"
           >
-            New game
+            {newGameLabel}
           </button>
           <button
             type="button"

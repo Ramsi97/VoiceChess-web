@@ -65,11 +65,16 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest: RetryableRequestConfig = error.config;
 
+    // Auth endpoints answer 401 for "wrong password" etc. — that must reach the
+    // form as an error message, not trigger a refresh + redirect to /login.
+    const isAuthEndpoint = originalRequest?.url?.startsWith('/auth/');
+
     // Only handle 401s — and never retry a request that already triggered a refresh
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    if (error.response?.status !== 401 || originalRequest._retry || isAuthEndpoint) {
       // Attach a clean, UI-safe message so components never touch raw response data
-      error.userMessage =
-        error.response?.data?.message ?? 'Something went wrong. Please try again.';
+      error.userMessage = error.response
+        ? (error.response.data?.message ?? 'Something went wrong. Please try again.')
+        : 'Cannot reach the server. Check your connection and try again.';
       return Promise.reject(error);
     }
 

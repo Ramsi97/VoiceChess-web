@@ -3,7 +3,7 @@ import authRefreshClient from '../refreshclient';
 import { tokenStore } from '../tokenStore';
 
 // ---------------------------------------------------------------------------
-// Types
+// Types — mirror VoiceChess-backend/src/controllers/authController.js
 // ---------------------------------------------------------------------------
 export interface LoginPayload {
   email: string;
@@ -16,63 +16,58 @@ export interface SignUpPayload {
   password: string;
 }
 
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  title?: string | null;
+  country?: string | null;
+  profilePicture?: string | null;
+}
+
 export interface AuthResponse {
   accessToken: string;
-  user: {
-    id: string;
-    username: string;
-    email: string;
-  };
+  user: User;
 }
 
 // ---------------------------------------------------------------------------
-// Auth endpoints
+// Auth endpoints. Components should use `useAuth()` instead of calling these
+// directly, so the app-wide user state stays in sync.
 // ---------------------------------------------------------------------------
 
-/**
- * Login — stores the returned access token in memory.
- * The server is expected to set the httpOnly refresh-token cookie itself.
- */
+/** Login — stores the access token in memory; server sets the refresh cookie. */
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
   const { data } = await api.post<AuthResponse>('/auth/login', payload);
   tokenStore.set(data.accessToken);
   return data;
 }
 
-/**
- * Sign up — same contract as login on success.
- */
+/** Sign up — same contract as login on success. */
 export async function signUp(payload: SignUpPayload): Promise<AuthResponse> {
   const { data } = await api.post<AuthResponse>('/auth/register', payload);
   tokenStore.set(data.accessToken);
   return data;
 }
 
-/**
- * Logout — clears in-memory token and tells the server to invalidate
- * the refresh-token cookie (server should set it to expired).
- */
+/** Logout — tells the server to clear the refresh cookie, then drops the token. */
 export async function logout(): Promise<void> {
   try {
-    await api.post('/auth/logout');
+    await authRefreshClient.post('/auth/logout');
   } finally {
     tokenStore.clear();
-    // Full reload to clear all in-memory state
-    window.location.href = '/login';
   }
 }
 
 /**
- * Re-hydrate the access token on app start (e.g. after a page refresh).
- * Called once at app boot — sends the httpOnly refresh cookie to get a fresh token.
+ * Re-hydrate the session on app start (e.g. after a page refresh) using the
+ * httpOnly refresh cookie. Returns null when there is no valid session.
  */
-export async function rehydrateToken(): Promise<string | null> {
+export async function rehydrateSession(): Promise<AuthResponse | null> {
   try {
-    const { data } = await authRefreshClient.post<{ accessToken: string }>('/auth/refresh');
+    const { data } = await authRefreshClient.post<AuthResponse>('/auth/refresh');
     tokenStore.set(data.accessToken);
-    return data.accessToken;
+    return data;
   } catch {
-    // Refresh cookie is expired/invalid — user must log in again
     return null;
   }
 }

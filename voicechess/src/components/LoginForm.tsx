@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { login } from "../api/endpoints/auth";
+import { useAuth } from "../auth/useAuth";
 
 type LoginFields = {
   email: string;
@@ -22,6 +22,7 @@ const inputClass =
 const errorClass = "text-red-400 text-[12px] font-nunito mt-1";
 
 const LoginForm = ({ onSwitchToSignUp, onSuccess }: LoginFormProps) => {
+  const { login } = useAuth();
   const [apiError, setApiError] = useState<string | null>(null);
 
   const {

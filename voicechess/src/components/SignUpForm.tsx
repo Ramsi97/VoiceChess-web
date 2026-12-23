@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
-import { signUp } from "../api/endpoints/auth";
+import { useAuth } from "../auth/useAuth";
 
 type SignUpFields = {
   username: string;
@@ -23,6 +23,7 @@ const inputClass =
 const errorClass = "text-red-400 text-[12px] font-nunito mt-1";
 
 const SignUpForm = ({ onSwitchToLogin, onSuccess }: SignUpFormProps) => {
+  const { signUp } = useAuth();
   const [apiError, setApiError] = useState<string | null>(null);
 
   const {

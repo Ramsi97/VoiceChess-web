@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Color, PieceSymbol } from "chess.js";
 
 type PlayerBarProps = {
@@ -9,6 +10,10 @@ type PlayerBarProps = {
   /** Material lead for this player (only shown when > 0). */
   advantage: number;
   isTurn: boolean;
+  /** Shown on the right instead of the "To move" badge (online games). */
+  clock?: ReactNode;
+  /** e.g. "(you)" */
+  tag?: string;
 };
 
 // Captured pieces belong to the opponent, so render them in the opponent's glyphs.
@@ -18,7 +23,7 @@ const GLYPH: Record<Color, Record<PieceSymbol, string>> = {
 };
 const ORDER: PieceSymbol[] = ["q", "r", "b", "n", "p"];
 
-const PlayerBar = ({ name, color, rating, captured, advantage, isTurn }: PlayerBarProps) => {
+const PlayerBar = ({ name, color, rating, captured, advantage, isTurn, clock, tag }: PlayerBarProps) => {
   const opponent: Color = color === "w" ? "b" : "w";
   const sorted = [...captured].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 
@@ -38,6 +43,7 @@ const PlayerBar = ({ name, color, rating, captured, advantage, isTurn }: PlayerB
           <span className="text-gray-200 font-nunito font-semibold text-sm truncate">
             {name}
             {rating !== undefined && <span className="text-gray-500 font-normal ml-1.5">({rating})</span>}
+            {tag && <span className="text-[#C9A84C] font-normal text-xs ml-1.5">{tag}</span>}
           </span>
           <span className="text-gray-300 text-[18px] leading-none h-5 tracking-tight truncate">
             {sorted.map((p, i) => (
@@ -50,12 +56,12 @@ const PlayerBar = ({ name, color, rating, captured, advantage, isTurn }: PlayerB
         </div>
       </div>
 
-      {isTurn && (
+      {clock ?? (isTurn && (
         <span className="flex items-center gap-1.5 text-[11px] font-nunito font-semibold uppercase tracking-widest text-[#C9A84C]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C] animate-pulse" />
           To move
         </span>
-      )}
+      ))}
     </div>
   );
 };

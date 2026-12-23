@@ -1,43 +1,16 @@
-import { useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import ChessBoard from "../features/game/ChessBoard";
 import PlayerBar from "../features/game/PlayerBar";
 import MoveList from "../features/game/MoveList";
 import GameOverModal from "../features/game/GameOverModal";
+import ActionButton from "../features/game/ActionButton";
 import { useChessGame } from "../features/game/useChessGame";
 
 type Confirming = "resign" | "draw" | null;
 
-const ActionButton = ({
-  onClick,
-  disabled,
-  danger,
-  children,
-}: {
-  onClick: () => void;
-  disabled?: boolean;
-  danger?: boolean;
-  children: ReactNode;
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className={`flex-1 py-2 rounded-lg text-[13px] font-nunito font-semibold border transition-colors duration-150
-      disabled:opacity-35 disabled:cursor-not-allowed
-      ${danger
-        ? "border-red-500/40 text-red-300 bg-red-500/10 hover:bg-red-500/20"
-        : "border-white/10 text-gray-300 hover:bg-white/5"}`}
-  >
-    {children}
-  </button>
-);
-
 const GamePage = () => {
-  // For now every game is a local pass-and-play game. Once multiplayer lands,
-  // `gameId` will identify the server-side game; "new" stays the local board.
-  const { gameId } = useParams<{ gameId: string }>();
+  // Local pass-and-play at /game/local. Online games live in OnlineGamePage.
   const game = useChessGame();
   const { state } = game;
 
@@ -104,7 +77,7 @@ const GamePage = () => {
           <aside className="flex flex-col gap-4 w-full lg:w-80 shrink-0 rounded-3xl border border-white/8 bg-[#111D2B]/80 backdrop-blur-md p-5 shadow-[0_0_60px_rgba(0,0,0,0.4)]">
             <div className="flex items-center justify-between">
               <h1 className="text-gray-100 font-playfair font-bold text-lg tracking-wide">
-                {gameId === "new" ? "Local game" : "Game"}
+                Local game
               </h1>
               <span className="text-[10px] font-nunito uppercase tracking-widest text-gray-500 border border-white/10 rounded-full px-2.5 py-1">
                 Pass &amp; play

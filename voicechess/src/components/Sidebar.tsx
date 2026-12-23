@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 
@@ -73,7 +74,7 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "play", label: "Play", icon: <PlayIcon />, href: "/game/new" },
+  { id: "play", label: "Play", icon: <PlayIcon />, href: "/play" },
   { id: "bots", label: "Bots", icon: <BotIcon />, href: "/bots" },
   {
     id: "puzzles",
@@ -158,8 +159,11 @@ const NavItem = ({
 
 // ─── Sidebar ─────────────────────────────────────────────────────────────────
 
-const Sidebar = ({ avatarLabel = "?" }: SidebarProps) => {
+const Sidebar = ({ avatarLabel }: SidebarProps) => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, status, logout } = useAuth();
+  const initial = avatarLabel ?? user?.username.charAt(0).toUpperCase() ?? "?";
 
   return (
     <nav className="sticky top-0 flex flex-col h-screen w-full bg-[#0C1620] border-r border-white/5 py-5 overflow-y-auto">
@@ -208,15 +212,39 @@ const Sidebar = ({ avatarLabel = "?" }: SidebarProps) => {
           </span>
         </Link>
 
-        {/* Avatar row — clicking takes guest to auth */}
-        <Link to="/profile" className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-white/5 transition-all duration-150">
-          <div className="w-7 h-7 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center text-[#C9A84C] text-xs font-bold font-nunito select-none shrink-0">
-            {avatarLabel}
+        {/* Account row */}
+        {user ? (
+          <div className="flex items-center gap-2 px-4 py-2">
+            <Link to="/profile" className="flex items-center gap-3 min-w-0 flex-1 rounded-lg hover:opacity-80 transition-opacity">
+              <div className="w-7 h-7 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center text-[#C9A84C] text-xs font-bold font-nunito select-none shrink-0">
+                {initial}
+              </div>
+              <span className="text-gray-300 text-xs font-nunito font-semibold truncate">{user.username}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate("/");
+              }}
+              className="text-gray-600 hover:text-gray-300 text-[11px] font-nunito transition-colors"
+            >
+              Log out
+            </button>
           </div>
-          <span className="text-gray-500 text-xs font-nunito truncate">
-            Guest
-          </span>
-        </Link>
+        ) : (
+          <Link
+            to="/login"
+            className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-white/5 transition-all duration-150"
+          >
+            <div className="w-7 h-7 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center text-[#C9A84C] text-xs font-bold font-nunito select-none shrink-0">
+              {initial}
+            </div>
+            <span className="text-gray-500 text-xs font-nunito truncate">
+              {status === "loading" ? "…" : "Guest · Sign in"}
+            </span>
+          </Link>
+        )}
       </div>
     </nav>
   );
